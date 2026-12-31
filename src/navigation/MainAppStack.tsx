@@ -11,6 +11,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { setLoading, setUserData } from "../store/reducers/userSlice";
 import { useEffect } from "react";
 import { RootState } from "../store/store";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../config/firebase";
 
 const Stack = createStackNavigator()
 
@@ -46,6 +48,16 @@ const MainAppStack = () => {
 
   useEffect(() => {
     isUserLoggedIn()
+  }, [])
+
+  useEffect(() => {
+    onAuthStateChanged(auth, (userData) => {
+      if (userData) {
+        console.log("User is Signed In")
+      } else {
+        console.log("User is Signed Out")
+      }
+    })
   }, [])
 
   if (isLoading) {

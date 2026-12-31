@@ -13,6 +13,8 @@ import LanguageBottomSheetComponent from "../../components/language/LanguageBott
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { RootStackParamList } from "../../navigation/types";
+import {signOut} from "firebase/auth"
+import { auth } from "../../config/firebase";
 
 type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -32,6 +34,7 @@ const ProfileScreen = () => {
     // Adding logout logic here
     await AsyncStorage.removeItem("USER_DATA");
     navigation.navigate("AuthStack")
+    await signOut(auth)
   }
 
   return (
