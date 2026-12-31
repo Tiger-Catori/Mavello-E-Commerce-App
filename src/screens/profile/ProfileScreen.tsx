@@ -7,9 +7,14 @@ import AppTextComponent from "../../components/texts/AppText";
 import {vs, s} from 'react-native-size-matters'
 import { AppFonts } from "../../styles/fonts";
 import { useNavigation } from "@react-navigation/native";
+import {NativeStackNavigationProp} from "@react-navigation/native-stack"
 import { SheetManager } from "react-native-actions-sheet";
 import LanguageBottomSheetComponent from "../../components/language/LanguageBottomSheet";
 import { useTranslation } from "react-i18next";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { RootStackParamList } from "../../navigation/types";
+
+type ProfileScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const ProfileScreenComponent = () => {
   return (
@@ -19,9 +24,15 @@ const ProfileScreenComponent = () => {
 export default ProfileScreenComponent;
 
 const ProfileScreen = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<ProfileScreenNavigationProp>();
 
-  const {t} = useTranslation()
+  const { t } = useTranslation()
+
+  const handleLogout = async () => {
+    // Adding logout logic here
+    await AsyncStorage.removeItem("USER_DATA");
+    navigation.navigate("AuthStack")
+  }
 
   return (
     <AppSaveViewComponent>
@@ -39,7 +50,7 @@ const ProfileScreen = () => {
         {/*<LanguageBottomSheetComponent />*/}
         <ProfileSectionButtonComponent
           title={t("profile_logout")}
-          onPress={() => {}}
+          onPress={handleLogout}
         />
         <AppTextComponent style={styles.profileText}>{t("profile_welcome", { userName: "Michael" })}</AppTextComponent>
       </View>

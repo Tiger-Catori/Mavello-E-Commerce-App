@@ -1,11 +1,14 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import {getFirestore} from 'firebase/firestore';
+import {getAuth, initializeAuth, getReactNativePersistence} from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
 // Optionally import the services that you want to use
-// import {...} from 'firebase/database';
-// import {...} from 'firebase/functions';
-// import {...} from 'firebase/storage';
+
+// import {...} from "firebase/database";
+//
+// import {...} from "firebase/functions";
+// import {...} from "firebase/storage";
 
 // Initialize Firebase
 const firebaseConfig = {
@@ -19,10 +22,13 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
+initializeAuth(app, {
+  persistence: getReactNativePersistence(AsyncStorage)
+})
+
 const auth = getAuth(app)
 const db = getFirestore(app)
 
-export { auth, db}
-
+export { auth, db }
 // For more information on how to access Firebase in your project,
 // see the Firebase documentation: https://firebase.google.com/docs/web/setup#access-firebase

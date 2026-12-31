@@ -1,14 +1,14 @@
 import { createStackNavigator } from "@react-navigation/stack";
 import AuthStackComponent from "./AuthStack";
 import MainAppBottomTabsComponent from "./MainAppBottomTabs";
-import { StyleSheet } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AppColors } from "../styles/colors";
 import CheckoutScreenComponent from "../screens/cart/CheckoutScreen";
 import MyOrdersScreenComponent from "../screens/profile/MyOrdersScreen";
 import { useTranslation } from "react-i18next";
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useDispatch, useSelector } from "react-redux";
-import { setUserData } from "../store/reducers/userSlice";
+import { setLoading, setUserData } from "../store/reducers/userSlice";
 import { useEffect } from "react";
 import { RootState } from "../store/store";
 
@@ -25,24 +25,38 @@ const MainAppStack = () => {
   const { t } = useTranslation()
 
   const dispatch = useDispatch()
-  const { userData } = useSelector((state: RootState) => state.userSlice)
+  const { userData, isLoading } = useSelector((state: RootState) => state.userSlice);
 
   const isUserLoggedIn = async () => {
     try {
       const storedUserData = await AsyncStorage.getItem("USER_DATA");
-      console.log(storedUserData)
+      console.log(storedUserData);
+
       if (storedUserData) {
-        dispatch(setUserData(JSON.parse(storedUserData)))
+        dispatch(setUserData(JSON.parse(storedUserData)));
+      } else {
+        dispatch(setLoading(false))
       }
 
     } catch (error) {
-      console.error("Error reading stored user", error)
+      console.error("Error reading stored user", error);
+      dispatch(setLoading(false))
     }
   }
 
   useEffect(() => {
     isUserLoggedIn()
-  },[])
+  }, [])
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadScreen}>
+        <ActivityIndicator size={"large"}
+          color={AppColors.accentColor1}
+        />
+      </View>
+    )
+  }
 
   return (
     <Stack.Navigator
@@ -70,5 +84,10 @@ const MainAppStack = () => {
 const styles = StyleSheet.create({
   container: {
      backgroundColor: AppColors.white
-   }
+  },
+  loadScreen: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    flex: 1
+  }
  })
