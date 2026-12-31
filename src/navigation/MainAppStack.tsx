@@ -6,6 +6,11 @@ import { AppColors } from "../styles/colors";
 import CheckoutScreenComponent from "../screens/cart/CheckoutScreen";
 import MyOrdersScreenComponent from "../screens/profile/MyOrdersScreen";
 import { useTranslation } from "react-i18next";
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useDispatch, useSelector } from "react-redux";
+import { setUserData } from "../store/reducers/userSlice";
+import { useEffect } from "react";
+import { RootState } from "../store/store";
 
 const Stack = createStackNavigator()
 
@@ -19,11 +24,32 @@ export default MainAppStackComponent
 const MainAppStack = () => {
   const { t } = useTranslation()
 
+  const dispatch = useDispatch()
+  const { userData } = useSelector((state: RootState) => state.userSlice)
+
+  const isUserLoggedIn = async () => {
+    try {
+      const storedUserData = await AsyncStorage.getItem("USER_DATA");
+      console.log(storedUserData)
+      if (storedUserData) {
+        dispatch(setUserData(JSON.parse(storedUserData)))
+      }
+
+    } catch (error) {
+      console.error("Error reading stored user", error)
+    }
+  }
+
+  useEffect(() => {
+    isUserLoggedIn()
+  },[])
+
   return (
     <Stack.Navigator
       screenOptions={{
         headerShown: false
       }}
+      initialRouteName={userData ? "MainAppBottomTabs" : "AuthStack"}
     >
       <Stack.Screen name="AuthStack" component={AuthStackComponent}/>
       <Stack.Screen name="MainAppBottomTabs" component={MainAppBottomTabsComponent} />
