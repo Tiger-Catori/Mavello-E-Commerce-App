@@ -6,11 +6,7 @@ import { AppColors } from "../styles/colors";
 import CheckoutScreenComponent from "../screens/cart/CheckoutScreen";
 import MyOrdersScreenComponent from "../screens/profile/MyOrdersScreen";
 import { useTranslation } from "react-i18next";
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { useDispatch, useSelector } from "react-redux";
-import { setLoading, setUserData } from "../store/reducers/userSlice";
-import { useEffect } from "react";
-import { RootState } from "../store/store";
+import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../config/firebase";
 
@@ -26,36 +22,18 @@ export default MainAppStackComponent
 const MainAppStack = () => {
   const { t } = useTranslation()
 
-  const dispatch = useDispatch()
-  const { userData, isLoading } = useSelector((state: RootState) => state.userSlice);
-
-  const isUserLoggedIn = async () => {
-    try {
-      const storedUserData = await AsyncStorage.getItem("USER_DATA");
-      console.log(storedUserData);
-
-      if (storedUserData) {
-        dispatch(setUserData(JSON.parse(storedUserData)));
-      } else {
-        dispatch(setLoading(false))
-      }
-
-    } catch (error) {
-      console.error("Error reading stored user", error);
-      dispatch(setLoading(false))
-    }
-  }
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [userData, setUserData] = useState<object | null>(null)
 
   useEffect(() => {
-    isUserLoggedIn()
-  }, [])
-
-  useEffect(() => {
-    onAuthStateChanged(auth, (userData) => {
-      if (userData) {
+    onAuthStateChanged(auth, (userDataFromFireBase) => {
+      if (userDataFromFireBase) {
         console.log("User is Signed In")
+        setIsLoading(false)
+        setUserData(userDataFromFireBase)
       } else {
         console.log("User is Signed Out")
+        setIsLoading(false)
       }
     })
   }, [])

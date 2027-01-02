@@ -6,7 +6,7 @@ import { AppColors } from "../../styles/colors"
 import { s, vs } from 'react-native-size-matters'
 import RadioWithTitleComponent from "../inputs/RadioWithTitle"
 import { languagesArr } from "../../localization/languagesList"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import i18n from "../../localization/i18n"
 import { useTranslation } from "react-i18next"
 
@@ -19,24 +19,27 @@ const LanguageBottomSheet = () => {
   const [selectedLang, setSelectedLang] = useState(i18n.language)
   const { t } = useTranslation()
 
+  // Keep selection in sync if language changes elsewhere
+  useEffect(() => {
+    setSelectedLang(i18n.language)
+  }, [i18n.language])
+
   const onLanguagePress = (code: string) => {
     setSelectedLang(code)
   }
 
-  const handleConfirm = () => {
-    SheetManager.hide("LANG_SHEET")
-    i18n.changeLanguage(selectedLang)
+  const handleConfirm = async () => {
+    await SheetManager.hide("LANG_SHEET")
+    await i18n.changeLanguage(selectedLang)
   }
 
   return (
     <ActionSheet id='LANG_SHEET'>
       <View style={styles.wrapper}>
-        {/* Fixed heading */}
         <AppTextComponent style={styles.heading}>
           {t("change_language")}
         </AppTextComponent>
 
-        {/* Scrollable list — flex:1 makes it take remaining space and stop before the button */}
         <ScrollView
           style={styles.list}
           contentContainerStyle={styles.listContent}
@@ -52,7 +55,6 @@ const LanguageBottomSheet = () => {
           ))}
         </ScrollView>
 
-        {/* Fixed footer with Confirm button */}
         <View style={styles.footer}>
           <AppButtonComponent
             title={t("confirm")}
@@ -68,7 +70,7 @@ const LanguageBottomSheet = () => {
 const styles = StyleSheet.create({
   wrapper: {
     padding: s(16),
-    height: vs(550), // ← explicit height (was maxHeight)
+    height: vs(550),
     flexDirection: 'column',
   },
   heading: {
@@ -76,7 +78,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   list: {
-    flex: 1, // now works — takes space between heading and footer
+    flex: 1,
   },
   listContent: {
     paddingBottom: vs(12),

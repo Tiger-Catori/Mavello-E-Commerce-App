@@ -67,5 +67,8 @@
 
   "order_details_title": "ऑर्डर विवरण:",
   "order_total_price": "कुल कीमत:",
-  "order_date": "दिनांक:"
+  "order_date": "दिनांक:",
+
+  "change_language": "भाषा बदलें",
+  "confirm": "पुष्टि करें"
 }

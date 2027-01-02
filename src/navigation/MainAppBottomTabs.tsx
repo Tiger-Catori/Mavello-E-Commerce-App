@@ -50,7 +50,7 @@ const MainAppBottomTabs = () => {
 
   const getTabBarStyle = (insets) => ({
     ...styles.tabBarStyle,
-    height: vs(55) + insets.bottom,
+    height: vs(60) + insets.bottom,
     paddingBottom: Math.max(insets.bottom, vs(8)),
   });
 
@@ -121,6 +121,8 @@ const MainAppBottomTabs = () => {
 const styles = StyleSheet.create({
   labelContainer: {
     alignItems: "center",
+    position: "relative",
+    paddingBottom: vs(8), // reserve space for the indicator
   },
 
   label: {
@@ -129,15 +131,16 @@ const styles = StyleSheet.create({
   },
 
   indicator: {
+    position: "absolute", // out of flow → doesn't depend on text height
+    bottom: 0,
     height: 3,
     width: 100,
-    marginTop: vs(4),
   },
 
   tabBarStyle: {
     backgroundColor: AppColors.white,
     paddingTop: vs(0),
     marginTop: vs(0),
-    borderTopWidth: 0
-  }
+    borderTopWidth: 0,
+  },
 });
